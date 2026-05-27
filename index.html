@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داشبورد مقایسه رکوردها | Alopeyk Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;200;300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: linear-gradient(135deg, #F5F7FA 0%, #E8EBF0 100%);
+            --surface: #FFFFFF;
+            --surface2: #FAFAF8;
+            --surface-glass: rgba(255, 255, 255, 0.9);
+            --border: rgba(0, 0, 0, 0.06);
+            --border2: rgba(0, 0, 0, 0.12);
+            --text-primary: #1A1A18;
+            --text-secondary: #6B6B65;
+            --text-muted: #A0A09A;
+            --green-gradient: linear-gradient(135deg, #1D9E75 0%, #0F6E56 100%);
+            --green-50: #E1F5EE;
+            --green-400: #1D9E75;
+            --green-600: #0F6E56;
+            --green-800: #085041;
+            --blue-gradient: linear-gradient(135deg, #378ADD 0%, #185FA5 100%);
+            --blue-50: #E6F1FB;
+            --blue-400: #378ADD;
+            --blue-600: #185FA5;
+            --blue-800: #0C447C;
+            --coral-gradient: linear-gradient(135deg, #E67356 0%, #D85A30 100%);
+            --purple-gradient: linear-gradient(135deg, #9B92E8 0%, #7F77DD 100%);
+            --amber-gradient: linear-gradient(135deg, #D89B3A 0%, #BA7517 100%);
+            --amber-600: #BA7517;
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --radius-xl: 24px;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.12), 0 8px 20px rgba(0, 0, 0, 0.08);
+            --shadow-xl: 0 24px 64px rgba(0, 0, 0, 0.16), 0 12px 28px rgba(0, 0, 0, 0.10);
+            --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-bounce: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: var(--bg);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 0;
+            padding-top: 150px;
+            direction: rtl;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(29, 158, 117, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(24, 95, 165, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main-content {
+            padding: 0 64px 48px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 24px 64px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+            z-index: 9999;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        .page-header.scrolled {
+            padding: 16px 64px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 400px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(29, 158, 117, 0.04), transparent);
+            animation: shimmer 6s infinite;
+            pointer-events: none;
+        }
+
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #1D9E75 0%, #378ADD 50%, #1D9E75 100%);
+            transform: scaleX(0);
+            transform-origin: right;
+            z-index: 10000;
+            transition: transform 0.1s ease-out;
+        }
+
+        .page-header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 2;
+            transition: all 0.4s ease;
+        }
+
+        .header-icon {
+            font-size: clamp(32px, 5vw, 42px);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-8px) rotate(5deg);
+            }
+        }
+
+        .page-header.scrolled .header-icon {
+            font-size: clamp(26px, 4vw, 32px);
+        }
+
+        .page-title {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            font-size: clamp(20px, 3.2vw, 28px);
+            background: linear-gradient(135deg, #1D9E75 0%, #185FA5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            line-height: 1.4;
+            margin-bottom: 6px;
+            transition: all 0.4s ease;
+        }
+
+        .page-header.scrolled .page-title {
+            font-size: clamp(16px, 2.5vw, 20px);
+            margin-bottom: 2px;
+        }
+
+        .page-subtitle {
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: clamp(14px, 2vw, 17px);
+            color: var(--text-secondary);
+            font-weight: 400;
+            line-height: 1.6;
+            opacity: 1;
+            max-height: 60px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .page-header.scrolled .page-subtitle {
+            opacity: 0;
+            max-height: 0;
+            margin: 0;
+        }
+
+        .page-header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 2;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .legend-pill {
+            font-family: 'Vazirmatn', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface);
+            border: 2px solid var(--border2);
+            border-radius: 100px;
+            padding: 8px 18px;
+            font-size: clamp(13px, 2vw, 15px);
+            font-weight: 700;
+            color: var(--text-primary);
+            transition: var(--transition-smooth);
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .page-header.scrolled .legend-pill {
+            padding: 6px 14px;
+            font-size: clamp(12px, 1.8vw, 13px);
+        }
+
+        .legend-pill:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: var(--shadow-md);
+            border-color: var(--green-400);
+        }
+
+        .legend-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.15);
+            animation: pulse 2s infinite;
+            transition: all 0.3s ease;
+        }
+
+        .page-header.scrolled .legend-dot {
+            width: 9px;
+            height: 9px;
+        }
+
+        .category-headers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 20px;
+        }
+
+        .category-header {
+            background: var(--green-gradient);
+            border-radius: var(--radius-xl);
+            padding: 28px 36px;
+            box-shadow: var(--shadow-md);
+            animation: scaleIn 0.5s ease-out both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 8s infinite;
+            pointer-events: none;
+        }
+
+        .category-header.blue {
+            background: var(--blue-gradient);
+        }
+
+        .category-header-title {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            font-size: clamp(18px, 3vw, 24px);
+            color: white;
+            text-align: center;
+            letter-spacing: 0.02em;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            position: relative;
+            z-index: 2;
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .kpi-card {
+            font-family: 'Vazirmatn', sans-serif;
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            padding: clamp(28px, 5vw, 42px) clamp(28px, 5vw, 48px);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            animation: scaleIn 0.5s ease-out both;
+        }
+
+        .kpi-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .kpi-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 10px;
+            height: 100%;
+            border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+            transition: all 0.8s ease;
+        }
+
+        .kpi-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            opacity: 0;
+            animation: shimmer 8s infinite;
+            pointer-events: none;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .kpi-card:hover::before {
+            width: 100%;
+            opacity: 0.05;
+        }
+
+        .kpi-card:hover::after {
+            opacity: 1;
+        }
+
+        .kpi-card.accent-green::before {
+            background: var(--green-gradient);
+        }
+
+        .kpi-card.accent-blue::before {
+            background: var(--blue-gradient);
+        }
+
+        .kpi-label {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            font-size: clamp(13px, 2.2vw, 16px);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .kpi-value {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            font-size: clamp(40px, 7vw, 56px);
+            color: var(--text-primary);
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .kpi-sub {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 400;
+            font-size: clamp(14px, 2.2vw, 17px);
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 12px;
+        }
+
+        .kpi-detail {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 400;
+            font-size: clamp(13px, 2vw, 16px);
+            color: var(--text-secondary);
+            margin-top: 10px;
+        }
+
+        .section {
+            margin-bottom: 52px;
+            animation: fadeInUp 0.6s ease-out both;
+        }
+
+        .section-title {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            font-size: clamp(26px, 5vw, 38px);
+            color: var(--text-primary);
+            margin-bottom: 14px;
+            letter-spacing: -0.02em;
+            position: relative;
+            padding-right: 28px;
+            line-height: 1.3;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: clamp(28px, 5vw, 38px);
+            background: var(--green-gradient);
+            border-radius: 100px;
+        }
+
+        .section-subtitle {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 400;
+            font-size: clamp(15px, 2.5vw, 19px);
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            padding-right: 28px;
+            line-height: 1.7;
+        }
+
+        .chart-card {
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            padding: clamp(24px, 5vw, 36px) clamp(24px, 5vw, 40px);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--green-400), var(--blue-400));
+            opacity: 0;
+            transition: var(--transition-smooth);
+        }
+
+        .chart-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+
+        .chart-card:hover::before {
+            opacity: 1;
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            gap: 24px;
+        }
+
+        .chart-title {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            font-size: clamp(18px, 3vw, 26px);
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            line-height: 1.4;
+        }
+
+        .chart-tag {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            font-size: clamp(12px, 2vw, 14px);
+            padding: 8px 18px;
+            border-radius: 100px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: var(--transition-smooth);
+        }
+
+        .chart-tag:hover {
+            transform: scale(1.05);
+        }
+
+        .chart-legend {
+            font-family: 'Vazirmatn', sans-serif;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 28px;
+            padding: 18px;
+            background: var(--surface2);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+
+        .chart-legend-item {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: clamp(13px, 2vw, 16px);
+            color: var(--text-secondary);
+        }
+
+        .chart-legend-box {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .op-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .op-table th {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            text-align: right;
+            font-size: clamp(13px, 2vw, 15px);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 18px 22px;
+            background: linear-gradient(135deg, var(--surface2) 0%, var(--surface) 100%);
+            border-bottom: 2px solid var(--border2);
+        }
+
+        .op-table td {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 400;
+            padding: 22px;
+            font-size: clamp(14px, 2.2vw, 17px);
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .op-table tr:hover td {
+            background: var(--surface2);
+        }
+
+        .op-badge {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 100px;
+            font-size: clamp(13px, 2vw, 15px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .win-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .win-bar-bg {
+            flex: 1;
+            height: 12px;
+            background: #F0F0F0;
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .win-bar-fill {
+            height: 100%;
+            border-radius: 100px;
+            transition: width 1s ease;
+        }
+
+        .support-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .support-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: clamp(24px, 4vw, 32px) clamp(22px, 4vw, 30px);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth);
+        }
+
+        .support-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .support-metric-label {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            font-size: clamp(12px, 2vw, 14px);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 12px;
+        }
+
+        .support-metric-value {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            font-size: clamp(34px, 6vw, 44px);
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 10px;
+        }
+
+        .support-metric-sub {
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 400;
+            font-size: clamp(13px, 2vw, 15px);
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--border2), transparent);
+            margin: 48px 0;
+        }
+
+        .scroll-top {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            width: 60px;
+            height: 60px;
+            background: var(--green-gradient);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition-bounce);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .scroll-top:hover {
+            transform: translateY(-8px) scale(1.1);
+            box-shadow: var(--shadow-xl);
+        }
+
+        @media (max-width:1400px) {
+            .main-content {
+                padding: 0 40px 36px;
+            }
+
+            .page-header {
+                padding: 20px 40px;
+            }
+
+            .page-header.scrolled {
+                padding: 14px 40px;
+            }
+
+            .kpi-row,
+            .category-headers {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width:968px) {
+            body {
+                padding-top: 200px;
+            }
+
+            .main-content {
+                padding: 0 24px 28px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                gap: 14px;
+                padding: 18px 24px;
+            }
+
+            .page-header.scrolled {
+                padding: 12px 24px;
+            }
+
+            .two-col,
+            .support-grid,
+            .category-headers {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .chart-tag {
+                width: 100%;
+                text-align: center;
+            }
+
+            .op-table td {
+                padding: 16px;
+            }
+
+            .scroll-top {
+                bottom: 24px;
+                left: 24px;
+                width: 52px;
+                height: 52px;
+                font-size: 22px;
+            }
+
+            .win-bar-wrap {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .win-bar-bg {
+                width: 100%;
+            }
+        }
+
+        @media (max-width:480px) {
+            body {
+                padding-top: 220px;
+            }
+
+            .section {
+                margin-bottom: 36px;
+            }
+
+            .kpi-row {
+                gap: 18px;
+                margin-bottom: 28px;
+            }
+
+            .category-headers {
+                gap: 18px;
+            }
+
+            .two-col {
+                gap: 18px;
+            }
+        }
+
+        @media print {
+            body {
+                padding: 20px;
+                background: white;
+            }
+
+            .scroll-top,
+            .page-header {
+                display: none;
+            }
+
+            .main-content {
+                padding: 0;
+            }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 968px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+        }
+
+        .stat-box {
+            background: var(--green-50);
+            border-radius: var(--radius-md);
+            padding: clamp(16px, 3vw, 20px) clamp(20px, 3.5vw, 24px);
+            border: 1px solid rgba(29, 158, 117, 0.2);
+        }
+
+        .stat-box-label {
+            font-size: clamp(11px, 1.8vw, 13px);
+            font-weight: 700;
+            color: var(--green-800);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 8px;
+            font-family: 'Vazirmatn', sans-serif;
+            line-height: 1.5;
+        }
+
+        .stat-box-value {
+            font-size: clamp(24px, 4vw, 28px);
+            font-weight: 700;
+            color: var(--green-600);
+            font-family: 'Vazirmatn', sans-serif;
+            line-height: 1.2;
+        }
+
+        .stat-box-sub {
+            font-size: clamp(12px, 1.8vw, 14px);
+            color: var(--text-secondary);
+            margin-top: 6px;
+            font-family: 'Vazirmatn', sans-serif;
+            line-height: 1.5;
+        }
+
+        .footer-box {
+            background: linear-gradient(135deg, #0a2e4a 0%, #0c447c 50%, #185FA5 100%);
+            border-radius: 20px;
+            padding: clamp(28px, 5vw, 40px) clamp(28px, 5vw, 44px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 28px;
+            flex-wrap: wrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .footer-brand {
+            font-size: clamp(24px, 4vw, 30px);
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.04em;
+            line-height: 1;
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        .footer-meta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            z-index: 2;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .footer-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 100px;
+            padding: 10px 20px;
+            font-size: clamp(13px, 2vw, 15px);
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.9);
+            font-family: 'Vazirmatn', sans-serif;
+        }
+
+        .footer-divider {
+            width: 1px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        @media (max-width: 768px) {
+            .footer-box {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 24px;
+            }
+
+            .footer-meta {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .footer-divider {
+                display: none;
+            }
+        }
+
+        .support-card .highlight-box {
+            margin-top: 18px;
+            padding: 12px 16px;
+            background: var(--green-50);
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(29, 158, 117, 0.2);
+        }
+
+        .support-card .highlight-text {
+            font-size: clamp(13px, 2vw, 15px);
+            font-weight: 700;
+            color: var(--green-800);
+            font-family: 'Vazirmatn', sans-serif;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="scroll-progress" id="scrollProgress"></div>
+    <div class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+    <header class="page-header" id="mainHeader">
+        <div class="page-header-left">
+            <div class="header-icon">📊</div>
+            <div class="header-text">
+                <h1 class="page-title"> رکورد قبلی خوب بود، ولی این یکی یه چیز دیگه‌ست! </h1>
+                <p class="page-subtitle">اینجا جزئیات کامل و تحلیل عملکردمون در ۳۱ اردیبهشت ۱۴۰۵ رو در کنارِ آمار ۲۹
+                    آبان ۱۴۰۴ بررسی کردیم.</p>
+            </div>
+        </div>
+        <div class="page-header-right">
+            <div class="legend-pill">
+                <div class="legend-dot" style="background:#1D9E75;"></div>اردیبهشت ۱۴۰۵
+            </div>
+            <div class="legend-pill">
+                <div class="legend-dot" style="background:#185FA5;"></div>آبان ۱۴۰۴
+            </div>
+        </div>
+    </header>
+
+    <div class="main-content">
+        <br>
+
+        <div class="category-headers">
+            <div class="category-header">
+                <div class="category-header-title">🟢 آمار کلی ۳۱ اردیبهشت ۱۴۰۵</div>
+            </div>
+            <div class="category-header blue">
+                <div class="category-header-title">🔵 آمار کلی ۲۹ آبان ۱۴۰۴</div>
+            </div>
+        </div>
+
+        <div class="kpi-row">
+            <div class="kpi-card accent-green">
+                <div class="kpi-label">📦️ تعداد کل سفارش‌های تحویل شده</div>
+                <div class="kpi-value">۲۶۰K</div>
+                <div class="kpi-sub">۲۱۶K سفارش تحویل شده توسط الوپیک و الوپیک پلاس</div>
+            </div>
+            <div class="kpi-card accent-blue">
+                <div class="kpi-label">📦️ تعداد کل سفارش‌های تحویل شده </div>
+                <div class="kpi-value">۲۳۵K</div>
+                <div class="kpi-sub">۲۱۱K سفارش تحویل شده توسط الوپیک و الوپیک پلاس</div>
+            </div>
+        </div>
+
+        <div class="kpi-row">
+            <div class="kpi-card accent-green">
+                <div class="kpi-label">⚡ بیشترین تحویل سفارش در بازه ۱۵ دقیقه</div>
+                <div class="kpi-value">۴,۹۸۸</div>
+                <div class="kpi-sub">ساعت ۱۴:۱۵ تا ۱۴:۳۰</div>
+            </div>
+            <div class="kpi-card accent-blue">
+                <div class="kpi-label">⚡ بیشترین تحویل سفارش در بازه ۱۵ دقیقه</div>
+                <div class="kpi-value">۴,۹۷۹</div>
+                <div class="kpi-sub">ساعت ۱۴:۱۵ تا ۱۴:۳۰</div>
+            </div>
+        </div>
+
+        <br><br>
+
+        <div class="section">
+            <div class="section-title">از شمال تا جنوب، بالاست پرچم</div>
+            <div class="section-subtitle">🌆 عملکرد و سهمِ شهرهای مختلف در ثبت رکورد </div>
+            <div class="chart-card">
+                <div class="chart-header">
+                </div>
+                <div class="chart-legend">
+                    <div class="chart-legend-item">
+                        <div class="chart-legend-box" style="background:#1D9E75;"></div>۳۱ اردیبهشت ۱۴۰۵
+                    </div>
+                    <div class="chart-legend-item">
+                        <div class="chart-legend-box" style="background:#185FA5;"></div>۲۹ آبان ۱۴۰۴
+                    </div>
+                </div>
+                <div style="position:relative;width:100%;height:520px;"><canvas id="chartCity"></canvas></div>
+            </div>
+        </div>
+        <br><br>
+
+        <div class="section">
+            <div class="section-title">⏱️ بزن بریم به سرعت برق و باد</div>
+            <div class="section-subtitle"> میانگین زمان تحویل هر سفارش‌ </div>
+            <div class="two-col">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">🟢 ۳۱ اردیبهشت ۱۴۰۵</div>
+                        <div class="chart-tag" style="background:var(--green-50);color:var(--green-800);">۳۶ دقیقه · ↓
+                            ۱۰٪ بهبود</div>
+                    </div>
+                    <table class="op-table">
+                        <tbody>
+                            <tr>
+                                <td><strong>کل کشور</strong></td>
+                                <td>
+                                    <div class="win-bar-wrap">
+                                        <span
+                                            style="font-size:clamp(16px, 2.5vw, 20px);font-weight:700;color:#1D9E75;font-family:'Vazirmatn',sans-serif;">۳۶
+                                            دقیقه</span>
+                                        <div class="win-bar-bg">
+                                            <div class="win-bar-fill"
+                                                style="width:80%;background:var(--green-gradient);"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>سریع‌ترین شهر</strong></td>
+                                <td><span class="op-badge" style="background:var(--green-50);color:var(--green-800);">🏆
+                                        اصفهان — ۳۱ دقیقه</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>بهبود نسبت به آبان</strong></td>
+                                <td><span class="op-badge"
+                                        style="background:#d1fae5;color:#065f46;font-size:clamp(13px, 2vw, 16px);">↓
+                                        ۱۰٪ سریع‌تر از آبان ۱۴۰۴</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div class="chart-title">🔵 ۲۹ آبان ۱۴۰۴</div>
+                        <div class="chart-tag" style="background:var(--blue-50);color:var(--blue-800);">۴۰ دقیقه</div>
+                    </div>
+                    <table class="op-table">
+                        <tbody>
+                            <tr>
+                                <td><strong>کل کشور</strong></td>
+                                <td>
+                                    <div class="win-bar-wrap">
+                                        <span
+                                            style="font-size:clamp(16px, 2.5vw, 20px);font-weight:700;color:#185FA5;font-family:'Vazirmatn',sans-serif;">۴۰
+                                            دقیقه</span>
+                                        <div class="win-bar-bg">
+                                            <div class="win-bar-fill"
+                                                style="width:100%;background:var(--blue-gradient);"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>سریع‌ترین شهر</strong></td>
+                                <td><span class="op-badge"
+                                        style="background:var(--blue-50);color:var(--blue-800);">کرمانشاه — ۳۲
+                                        دقیقه</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <br><br>
+
+        <div class="section">
+            <div class="section-title"> پله پله تا ملاقاتِ رکورد!</div>
+            <div class="section-subtitle">📈 از شروعِ آرومِ اولِ ماه تا شیبِ تند آخر ماه</div>
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">روند سفارش های روزانه اردیبهشت ۱۴۰۵ + رکورد ۳۱ اردیبهشت</div>
+                    <div class="chart-tag" style="background:var(--green-50);color:var(--green-800);">رکورد ۱۱۲٪ بالاتر
+                        از میانگین ماه ↗🚀</div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-box-label">میانگین روزانه اردیبهشت ماه ( ۱–۳۰ )</div>
+                        <div class="stat-box-value">۱۲۲,۹۱۲</div>
+                        <div class="stat-box-sub">سفارش روزانه</div>
+                    </div>
+                    <div class="stat-box"
+                        style="background:linear-gradient(135deg,#E1F5EE 0%,#FFF8E7 100%);border:2px solid #1D9E75;position:relative;overflow:hidden;">
+                        <div style="position:absolute;top:-8px;left:-8px;font-size:48px;opacity:0.1;">🚀</div>
+                        <div class="stat-box-label" style="color:#085041;">رکورد — ۳۱ اردیبهشت</div>
+                        <div class="stat-box-value" style="color:#085041;">۲۶۰,۰۳۱</div>
+                        <div class="stat-box-sub" style="color:var(--green-600);font-weight:700;">↑ ۱۱۲٪ بالاتر از
+                            میانگین</div>
+                    </div>
+                    <div class="stat-box" style="background:var(--blue-50);border-color:rgba(24,95,165,0.2);">
+                        <div class="stat-box-label" style="color:var(--blue-800);">بیشترین روز (غیر از ۳۱)</div>
+                        <div class="stat-box-value" style="color:var(--blue-600);">۱۴۴,۵۳۹</div>
+                        <div class="stat-box-sub">۳ اردیبهشت</div>
+                    </div>
+                </div>
+
+                <div style="position:relative;width:100%;height:380px;"><canvas id="chartAvg"></canvas></div>
+            </div>
+        </div>
+        <br><br>
+
+        <div class="section">
+            <div class="section-title">کی گفته رکورد زدن گرونه؟</div>
+            <div class="section-subtitle"> نسبت هزینه کمپین‌های نگهداشت به پرداختی سفیران با کاهش 9 درصدی </div>
+            <div class="kpi-row">
+                <div class="kpi-card accent-green">
+                    <div class="kpi-label">🟢 ۳۱ اردیبهشت ۱۴۰۵</div>
+                    <div class="kpi-value">۱۱٪</div>
+                    <div class="kpi-sub">نسبت هزینه کمپین به پرداختی سفیران</div>
+                    <div class="kpi-detail" style="color:var(--green-600);font-weight:700;">↓ بهینه‌سازی موفق</div>
+                </div>
+                <div class="kpi-card accent-blue">
+                    <div class="kpi-label">🔵 ۲۹ آبان ۱۴۰۴</div>
+                    <div class="kpi-value">۲۰٪</div>
+                    <div class="kpi-sub">نسبت هزینه کمپین به پرداختی سفیران</div>
+                    <div class="kpi-detail" style="color:var(--text-muted);">هزینه بالاتر</div>
+                </div>
+            </div>
+        </div>
+        <br><br>
+
+        <div class="section">
+            <div class="section-title"> سلام، الوپیک بفرمایید... </div>
+            <div class="section-subtitle">🎧 زمان رسیدگی به تماس ورودی و میانگین زمان پاسخگویی تیم پشتیبانی </div>
+            <div class="support-grid">
+                <div class="support-card">
+                    <div class="support-metric-label">🟢 ۳۱ اردیبهشت ۱۴۰۵</div>
+                    <div class="support-metric-value" style="color:var(--green-600);">۷۵ ثانیه</div>
+                    <div class="support-metric-sub">میانگین زمان رسیدگی به تماس ورودی</div>
+                    <div class="highlight-box">
+                        <div class="highlight-text">
+                            ✅ اردیبهشت ۱۰.۷٪ بهتر از آبان عمل کردیم
+                        </div>
+                    </div>
+                </div>
+                <div class="support-card">
+                    <div class="support-metric-label">🔵 ۲۹ آبان ۱۴۰۴</div>
+                    <div class="support-metric-value" style="color:var(--blue-600);">۸۴ ثانیه</div>
+                    <div class="support-metric-sub">میانگین زمان رسیدگی به تماس ورودی</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="footer-box">
+            <div
+                style="position:absolute;top:-60px;left:-60px;width:220px;height:220px;background:rgba(255,255,255,0.04);border-radius:50%;">
+            </div>
+            <div
+                style="position:absolute;bottom:-80px;right:-40px;width:280px;height:280px;background:rgba(29,158,117,0.08);border-radius:50%;">
+            </div>
+
+            <div style="display:flex;align-items:center;gap:16px;z-index:2;">
+                <div class="footer-brand">Alopeyk</div>
+            </div>
+
+            <div class="footer-meta">
+                <div class="footer-badge">
+                    <span
+                        style="width:8px;height:8px;border-radius:50%;background:#EF9F27;box-shadow:0 0 0 3px rgba(239,159,39,0.25);flex-shrink:0;display:inline-block;"></span>Internal
+                    Report
+                </div>
+                <div class="footer-divider"></div>
+                <div class="footer-badge">
+                    <span
+                        style="width:8px;height:8px;border-radius:50%;background:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,0.25);flex-shrink:0;display:inline-block;"></span>۱۴۰۵/۰۳/۰۵
+                </div>
+                <div class="footer-divider"></div>
+                <div class="footer-badge">Developed by the Fleet Team</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const header = document.getElementById('mainHeader');
+        const scrollProgress = document.getElementById('scrollProgress');
+        const scrollTop = document.getElementById('scrollTop');
+
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrolled / docHeight) * 100;
+
+            scrollProgress.style.transform = `scaleX(${progress / 100})`;
+
+            if (scrolled > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+
+            scrollTop.classList.toggle('visible', scrolled > 400);
+        });
+
+        Chart.defaults.font.family = 'Vazirmatn';
+        Chart.defaults.color = '#6B6B65';
+
+        const GREEN = '#1D9E75';
+        const BLUE = '#185FA5';
+
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 1500, easing: 'easeInOutQuart' },
+            plugins: {
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.82)',
+                    padding: 14,
+                    titleFont: { size: 15, weight: '700', family: 'Vazirmatn' },
+                    bodyFont: { size: 14, family: 'Vazirmatn' },
+                    cornerRadius: 10
+                }
+            }
+        };
+
+        const cities = ['تهران', 'مشهد', 'شیراز', 'کرج', 'اصفهان', 'اهواز', 'کرمانشاه', 'قم'];
+        const city405 = [118899, 21342, 9964, 9984, 9408, 10948, 4288, 6632];
+        const city404 = [88814, 19901, 8298, 8292, 7527, 11074, 2614, 7147];
+
+        new Chart(document.getElementById('chartCity'), {
+            type: 'bar',
+            data: {
+                labels: cities,
+                datasets: [
+                    { label: '۳۱ اردیبهشت ۱۴۰۵', data: city405, backgroundColor: GREEN, borderRadius: 6 },
+                    { label: '۲۹ آبان ۱۴۰۴', data: city404, backgroundColor: BLUE, borderRadius: 6 }
+                ]
+            },
+            options: {
+                ...commonOptions,
+                indexAxis: 'y',
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: { display: false },
+                    tooltip: {
+                        ...commonOptions.plugins.tooltip,
+                        callbacks: { label: ctx => '  ' + ctx.dataset.label + ': ' + ctx.parsed.x.toLocaleString() }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(0,0,0,0.04)' },
+                        ticks: { callback: v => (v / 1000).toFixed(0) + 'K', font: { size: 13, weight: '600', family: 'Vazirmatn' } }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { font: { size: 15, weight: '700', family: 'Vazirmatn' } }
+                    }
+                }
+            }
+        });
+
+        const realData = [
+            117610, 125432, 144539, 125999, 120684, 120256, 117464,
+            117827, 118349, 120725, 113441, 120857, 123944, 124527,
+            126647, 123441, 125982, 118064, 117849, 126503, 120928,
+            117819, 117999, 127673, 138513, 119284, 116893, 115070,
+            118620, 144427, 260031
+        ];
+
+        const dayLabels = realData.map((_, i) => (i + 1).toString());
+        const avgOf30 = Math.round(realData.slice(0, 30).reduce((a, b) => a + b, 0) / 30);
+        const pointColors = realData.map((_, i) => i === 30 ? '#F5A623' : GREEN);
+        const pointSizes = realData.map((_, i) => i === 30 ? 12 : 4);
+
+        new Chart(document.getElementById('chartAvg'), {
+            type: 'line',
+            data: {
+                labels: dayLabels,
+                datasets: [
+                    {
+                        label: 'سفارش های روزانه',
+                        data: realData,
+                        borderColor: GREEN,
+                        backgroundColor: (ctx) => {
+                            const { ctx: c, chartArea } = ctx.chart;
+                            if (!chartArea) return GREEN + '10';
+                            const g = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                            g.addColorStop(0, GREEN + '40');
+                            g.addColorStop(0.7, GREEN + '10');
+                            g.addColorStop(1, GREEN + '00');
+                            return g;
+                        },
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: pointSizes,
+                        pointBackgroundColor: pointColors,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointHoverRadius: 8,
+                        order: 1
+                    },
+                    {
+                        label: 'میانگین ماه',
+                        data: Array(31).fill(avgOf30),
+                        borderColor: '#BA7517',
+                        borderWidth: 2,
+                        borderDash: [8, 5],
+                        pointRadius: 0,
+                        fill: false,
+                        tension: 0,
+                        order: 2
+                    }
+                ]
+            },
+            options: {
+                ...commonOptions,
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: { display: false },
+                    tooltip: {
+                        ...commonOptions.plugins.tooltip,
+                        callbacks: {
+                            title: ctx => 'روز ' + ctx[0].label + ' اردیبهشت',
+                            label: ctx => {
+                                if (ctx.datasetIndex === 1) return ' میانگین: ' + avgOf30.toLocaleString();
+                                return '  ' + ctx.parsed.y.toLocaleString() + ' سفارش';
+                            }
+                        }
+                    },
+                    annotation: {
+                        annotations: {
+                            vertLine: {
+                                type: 'line', xMin: 30, xMax: 30,
+                                borderColor: '#F5A623', borderWidth: 2, borderDash: [6, 4]
+                            },
+                            recordBox: {
+                                type: 'label', xValue: 28, yValue: 248000,
+                                content: ['🚀  رکورد ۳۱ اردیبهشت', '۲۶۰,۰۳۱ سفارش', '↑ ۱۱۲٪ بالاتر از میانگین'],
+                                backgroundColor: '#085041', color: '#FFFFFF',
+                                font: [
+                                    { size: 13, weight: 'bold', family: 'Vazirmatn' },
+                                    { size: 15, weight: '900', family: 'Vazirmatn' },
+                                    { size: 12, weight: '600', family: 'Vazirmatn' }
+                                ],
+                                padding: { top: 10, bottom: 10, left: 16, right: 16 },
+                                borderRadius: 10, textAlign: 'right', xAdjust: -20
+                            },
+                            arrowLine: {
+                                type: 'line', xMin: 29.6, xMax: 30, yMin: 245000, yMax: 257000,
+                                borderColor: '#F5A623', borderWidth: 3
+                            },
+                            avgLabel: {
+                                type: 'label', xValue: 4, yValue: avgOf30 + 8000,
+                                content: ['میانگین ماه: ' + avgOf30.toLocaleString()],
+                                backgroundColor: 'rgba(186,117,23,0.12)', color: '#854F0B',
+                                font: { size: 12, weight: '700', family: 'Vazirmatn' },
+                                padding: { top: 4, bottom: 4, left: 10, right: 10 },
+                                borderRadius: 6, borderColor: '#BA7517', borderWidth: 1
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { maxTicksLimit: 16, font: { size: 12, weight: '600', family: 'Vazirmatn' } } },
+                    y: {
+                        ticks: { callback: v => (v / 1000).toFixed(0) + 'K', font: { size: 13, weight: '600', family: 'Vazirmatn' } },
+                        grid: { color: 'rgba(0,0,0,0.04)' },
+                        min: 90000, max: 280000
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
